@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import utils from "@/lib/utils";
+import { useAuthMe } from "@/lib/hooks/queries/useQueries";
 import {
   User,
   Calendar,
@@ -24,8 +25,14 @@ import {
   BellRing,
 } from "lucide-react";
 
-const BookingDetailModal = ({ isOpen, onOpenChange, booking }) => {
+const BookingDetailModal = ({ isOpen, onOpenChange, booking, userRole }) => {
+  const { data: currentUser } = useAuthMe();
+
   if (!booking) return null;
+
+  const canViewSensitiveDetails = utils.canViewRestrictedBookingDetails(
+    userRole ?? currentUser
+  );
 
   // Guest details
   const guestName =
@@ -44,7 +51,9 @@ const BookingDetailModal = ({ isOpen, onOpenChange, booking }) => {
     : null;
   const userEmail = userAccount?.email;
   const showUserAccount =
-    userAccount && (userName !== guestName || userEmail !== guestEmail);
+    canViewSensitiveDetails &&
+    userAccount &&
+    (userName !== guestName || userEmail !== guestEmail);
 
   // Lounge details
   const lounge = booking?.loungeId || {};
@@ -340,7 +349,7 @@ const BookingDetailModal = ({ isOpen, onOpenChange, booking }) => {
                         </p>
                       )}
                     </div>
-                    {pkg.price !== undefined && (
+                    {canViewSensitiveDetails && pkg.price !== undefined && (
                       <span className="font-bold text-gray-900 text-base">
                         {utils.formatCurrency(pkg.price, currency)}
                       </span>
@@ -352,53 +361,55 @@ const BookingDetailModal = ({ isOpen, onOpenChange, booking }) => {
           )}
 
           {/* Payment & Financials */}
-          <div className="bg-gray-50 p-4 rounded-xl border border-gray-200/80">
-            <div className="flex items-center gap-2 mb-3 text-[#012C57] font-semibold">
-              <DollarSign size={17} />
-              <span>Payment & Security</span>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-gray-700">
-              <div>
-                <p className="text-xs text-gray-500">Amount Paid</p>
-                <p className="font-bold text-gray-900 text-lg text-emerald-700">
-                  {amountPaid !== undefined && amountPaid !== null
-                    ? utils.formatCurrency(amountPaid, currency)
-                    : "Free / Complimentary"}
-                </p>
+          {canViewSensitiveDetails && (
+            <div className="bg-gray-50 p-4 rounded-xl border border-gray-200/80">
+              <div className="flex items-center gap-2 mb-3 text-[#012C57] font-semibold">
+                <DollarSign size={17} />
+                <span>Payment & Security</span>
               </div>
-
-              {paidAt && (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-gray-700">
                 <div>
-                  <p className="text-xs text-gray-500 flex items-center gap-1">
-                    <CheckCircle2 size={12} className="text-emerald-600" /> Paid Date
-                  </p>
-                  <p className="font-medium text-gray-900 text-xs mt-1">{paidAt}</p>
-                </div>
-              )}
-
-              {escrowId && (
-                <div>
-                  <p className="text-xs text-gray-500 flex items-center gap-1">
-                    <ShieldCheck size={12} className="text-blue-600" /> Escrow ID
-                  </p>
-                  <p className="font-mono text-xs text-gray-800 truncate" title={escrowId}>
-                    {escrowId}
+                  <p className="text-xs text-gray-500">Amount Paid</p>
+                  <p className="font-bold text-gray-900 text-lg text-emerald-700">
+                    {amountPaid !== undefined && amountPaid !== null
+                      ? utils.formatCurrency(amountPaid, currency)
+                      : "Free / Complimentary"}
                   </p>
                 </div>
-              )}
 
-              {booking?.reminderSent !== undefined && (
-                <div>
-                  <p className="text-xs text-gray-500 flex items-center gap-1">
-                    <BellRing size={12} /> Reminder Sent
-                  </p>
-                  <p className="font-medium text-gray-900">
-                    {booking.reminderSent ? "Yes" : "No"}
-                  </p>
-                </div>
-              )}
+                {paidAt && (
+                  <div>
+                    <p className="text-xs text-gray-500 flex items-center gap-1">
+                      <CheckCircle2 size={12} className="text-emerald-600" /> Paid Date
+                    </p>
+                    <p className="font-medium text-gray-900 text-xs mt-1">{paidAt}</p>
+                  </div>
+                )}
+
+                {escrowId && (
+                  <div>
+                    <p className="text-xs text-gray-500 flex items-center gap-1">
+                      <ShieldCheck size={12} className="text-blue-600" /> Escrow ID
+                    </p>
+                    <p className="font-mono text-xs text-gray-800 truncate" title={escrowId}>
+                      {escrowId}
+                    </p>
+                  </div>
+                )}
+
+                {booking?.reminderSent !== undefined && (
+                  <div>
+                    <p className="text-xs text-gray-500 flex items-center gap-1">
+                      <BellRing size={12} /> Reminder Sent
+                    </p>
+                    <p className="font-medium text-gray-900">
+                      {booking.reminderSent ? "Yes" : "No"}
+                    </p>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Special Request / Notes if any */}
           {booking?.specialRequest && (
