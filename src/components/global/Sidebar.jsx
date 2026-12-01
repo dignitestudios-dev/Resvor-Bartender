@@ -53,7 +53,7 @@ const Sidebar = () => {
         isLoading={logoutMutation.isPending}
       />
 
-      <nav className="h-full bg-[url(/bg-image.png)] bg-cover bg-center min-w-[227px] w-fit rounded-3xl p-5 overflow-y-auto hidden-scrollbar">
+      <nav className="h-full bg-[url(/bg-image.png)] bg-cover bg-center min-w-[227px] w-fit rounded-3xl p-5 overflow-y-auto hidden-scrollbar flex flex-col">
         <Logo />
         <ul className="mt-7 space-y-4">
           {navLinks.map((link, index) => {
@@ -62,9 +62,8 @@ const Sidebar = () => {
               <li key={index}>
                 <Link
                   href={link.path}
-                  className={`flex items-center gap-2 py-2 px-5 rounded-xl ${
-                    isActive ? "text-primary bg-white" : "text-white"
-                  }`}
+                  className={`flex items-center gap-2 py-2 px-5 rounded-xl ${isActive ? "text-primary bg-white" : "text-white"
+                    }`}
                 >
                   {isActive ? link.selectedIcon : link.icon}
                   <span>{link.name}</span>
@@ -73,7 +72,8 @@ const Sidebar = () => {
             );
           })}
         </ul>
-        <div className="flex items-end mt-[210px]">
+        <div className="mt-auto pt-6">
+
           <Button
             type="button"
             onClick={() => setShowLogoutModal(true)}

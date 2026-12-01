@@ -104,6 +104,38 @@ export const formatCurrency = (cents, currency = "USD") => {
   }).format(dollars);
 };
 
+const ALLOWED_BOOKING_SENSITIVE_ROLES = new Set([
+  "admin",
+  "super_admin",
+  "superadmin",
+  "lounge_manager",
+]);
+
+/**
+ * Returns true only for Admin and Lounge Manager roles that are permitted
+ * to view account, pricing, and payment details on a booking.
+ */
+export const canViewRestrictedBookingDetails = (userOrRole) => {
+  if (!userOrRole) return false;
+
+  const rawRoles =
+    typeof userOrRole === "string"
+      ? [userOrRole]
+      : Array.isArray(userOrRole)
+      ? userOrRole
+      : [
+          userOrRole.role,
+          userOrRole.userRole,
+          ...(Array.isArray(userOrRole.roles) ? userOrRole.roles : []),
+        ];
+
+  return rawRoles.some((role) => {
+    if (!role || typeof role !== "string") return false;
+    const normalized = role.trim().toLowerCase().replace(/[\s-]+/g, "_");
+    return ALLOWED_BOOKING_SENSITIVE_ROLES.has(normalized);
+  });
+};
+
 const utils = {
   formatDateWithName,
   formatTime12,
@@ -113,6 +145,7 @@ const utils = {
   getStatusColorHex,
   formatNumber,
   formatCurrency,
+  canViewRestrictedBookingDetails,
 };
 
 export default utils;
